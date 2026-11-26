@@ -5,7 +5,8 @@
 
 import type { KassaRad, Order, Sokbar } from "./typer";
 import { avrunda } from "./avrunda";
-import { MANGDRABATT_FRAN_ANTAL, MANGDRABATT_ANDEL, MOMS_LIVSMEDEL, MOMS_STANDARD, LIVSMEDELSKATEGORIER, KOD_STUDENT, RABATT_STUDENT, KOD_VANNER, RABATT_VANNER, VANNER_MIN_SUMMA, KVITTONUMMER_BREDD, DECIMALER, FILTER_ALLA } from "./konstanter";
+import { momsIngarI } from "./moms";
+import { MANGDRABATT_FRAN_ANTAL, MANGDRABATT_ANDEL, KOD_STUDENT, RABATT_STUDENT, KOD_VANNER, RABATT_VANNER, VANNER_MIN_SUMMA, KVITTONUMMER_BREDD, DECIMALER, FILTER_ALLA } from "./konstanter";
 
 let kvittonummer = 0;
 
@@ -25,8 +26,7 @@ export function beraknaOrder(rader: KassaRad[], rabattkod: string): Order {
       radsumma = radsumma - radsumma * MANGDRABATT_ANDEL;
     }
     delsumma = delsumma + radsumma;
-    const momssats = LIVSMEDELSKATEGORIER.includes(rad.kategori) ? MOMS_LIVSMEDEL : MOMS_STANDARD;
-    moms = moms + radsumma * momssats / (1 + momssats);
+    moms = moms + momsIngarI(radsumma, rad.kategori);
     radsummor.push({ namn: rad.namn, summa: avrunda(radsumma) });
   }
   if (rabattkod === KOD_STUDENT) {
