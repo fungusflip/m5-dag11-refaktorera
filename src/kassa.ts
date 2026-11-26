@@ -3,63 +3,11 @@
 // De anropar bara de tre exporterade funktionerna nedan, så allt inuti får du bygga om.
 // OBS: momssatserna och koderna är påhittade för övningen.
 
-import type { KassaRad, Order, Sokbar } from "./typer";
-import { avrunda } from "./avrunda";
-import { momsIngarI } from "./moms";
-import { radsummaEfterMangdrabatt, kodrabatt } from "./rabatt";
-import { KVITTONUMMER_BREDD, DECIMALER, FILTER_ALLA } from "./konstanter";
+import type { Sokbar } from "./typer";
+import { FILTER_ALLA } from "./konstanter";
 
-let kvittonummer = 0;
-
-export function nollstallKvittonummer(): void {
-  kvittonummer = 0;
-}
-
-export function beraknaOrder(rader: KassaRad[], rabattkod: string): Order {
-  let delsumma = 0;
-  let moms = 0;
-  const radsummor: { namn: string; summa: number }[] = [];
-  for (let i = 0; i < rader.length; i++) {
-    const rad = rader[i];
-    const radsumma = radsummaEfterMangdrabatt(rad.pris * rad.antal, rad.antal);
-    delsumma = delsumma + radsumma;
-    moms = moms + momsIngarI(radsumma, rad.kategori);
-    radsummor.push({ namn: rad.namn, summa: avrunda(radsumma) });
-  }
-  const rabatt = kodrabatt(delsumma, rabattkod);
-  let momsEfterRabatt = moms - moms * (rabatt / delsumma);
-  if (delsumma === 0) {
-    momsEfterRabatt = 0;
-  }
-  const total = delsumma - rabatt;
-  return {
-    delsumma: avrunda(delsumma),
-    rabatt: avrunda(rabatt),
-    moms: avrunda(momsEfterRabatt),
-    total: avrunda(total),
-    rader: radsummor,
-  };
-}
-
-export function skapaKvitto(rader: KassaRad[], rabattkod: string): string {
-  kvittonummer = kvittonummer + 1;
-  const order = beraknaOrder(rader, rabattkod);
-  let kvitto = "KAFÉ KARDEMUMMA\n";
-  kvitto = kvitto + "Kvitto nr " + String(kvittonummer).padStart(KVITTONUMMER_BREDD, "0") + "\n";
-  kvitto = kvitto + "----------------\n";
-  for (let i = 0; i < order.rader.length; i++) {
-    const summaText = order.rader[i].summa.toFixed(DECIMALER).replace(".", ",");
-    kvitto = kvitto + order.rader[i].namn + ": " + summaText + " kr\n";
-  }
-  kvitto = kvitto + "----------------\n";
-  kvitto = kvitto + "Delsumma: " + order.delsumma.toFixed(DECIMALER).replace(".", ",") + " kr\n";
-  if (order.rabatt > 0) {
-    kvitto = kvitto + "Rabatt: -" + order.rabatt.toFixed(DECIMALER).replace(".", ",") + " kr\n";
-  }
-  kvitto = kvitto + "Varav moms: " + order.moms.toFixed(DECIMALER).replace(".", ",") + " kr\n";
-  kvitto = kvitto + "Att betala: " + order.total.toFixed(DECIMALER).replace(".", ",") + " kr";
-  return kvitto;
-}
+export { beraknaOrder } from "./order";
+export { skapaKvitto, nollstallKvittonummer } from "./kvitto";
 
 export function sokRatter<T extends Sokbar>(ratter: T[], sokText: string, kategori?: string | null): T[] {
   const traffar: T[] = [];
