@@ -5,34 +5,34 @@
 
 import type { KassaRad, Order, Sokbar } from "./typer";
 
-var nr = 0;
+let nr = 0;
 
 export function nollstallKvittonummer(): void {
   nr = 0;
 }
 
 export function beraknaOrder(r: KassaRad[], k: string): Order {
-  var d = 0;
-  var m = 0;
-  var rab = 0;
-  var rader2: { namn: string; summa: number }[] = [];
-  for (var i = 0; i < r.length; i++) {
-    var x = r[i];
-    var s = x.pris * x.antal;
+  let d = 0;
+  let m = 0;
+  let rab = 0;
+  let rader2: { namn: string; summa: number }[] = [];
+  for (let i = 0; i < r.length; i++) {
+    const x = r[i];
+    let s = x.pris * x.antal;
     if (x.antal >= 10) {
       s = s - s * 0.05;
     }
     d = d + s;
-    if (x.kategori == "present") {
+    if (x.kategori === "present") {
       m = m + s * 0.25 / 1.25;
     } else {
-      if (x.kategori == "bakverk") {
+      if (x.kategori === "bakverk") {
         m = m + s * 0.12 / 1.12;
       } else {
-        if (x.kategori == "lunch") {
+        if (x.kategori === "lunch") {
           m = m + s * 0.12 / 1.12;
         } else {
-          if (x.kategori == "dryck") {
+          if (x.kategori === "dryck") {
             m = m + s * 0.12 / 1.12;
           } else {
             m = m + s * 0.25 / 1.25;
@@ -42,9 +42,9 @@ export function beraknaOrder(r: KassaRad[], k: string): Order {
     }
     rader2.push({ namn: x.namn, summa: Math.round(s * 100) / 100 });
   }
-  if (k == "STUDENT") {
+  if (k === "STUDENT") {
     rab = d * 0.1;
-  } else if (k == "VÄNNER") {
+  } else if (k === "VÄNNER") {
     if (d >= 100) {
       rab = d * 0.15;
     } else {
@@ -53,11 +53,11 @@ export function beraknaOrder(r: KassaRad[], k: string): Order {
   } else {
     rab = 0;
   }
-  var ratt = m - m * (rab / d);
-  if (d == 0) {
+  let ratt = m - m * (rab / d);
+  if (d === 0) {
     ratt = 0;
   }
-  var t = d - rab;
+  const t = d - rab;
   return {
     delsumma: Math.round(d * 100) / 100,
     rabatt: Math.round(rab * 100) / 100,
@@ -69,12 +69,12 @@ export function beraknaOrder(r: KassaRad[], k: string): Order {
 
 export function skapaKvitto(r: KassaRad[], k: string): string {
   nr = nr + 1;
-  var o = beraknaOrder(r, k);
-  var s = "KAFÉ KARDEMUMMA\n";
+  const o = beraknaOrder(r, k);
+  let s = "KAFÉ KARDEMUMMA\n";
   s = s + "Kvitto nr " + (nr < 10 ? "00" + nr : nr < 100 ? "0" + nr : nr) + "\n";
   s = s + "----------------\n";
-  for (var i = 0; i < o.rader.length; i++) {
-    var a = o.rader[i].summa.toFixed(2).replace(".", ",");
+  for (let i = 0; i < o.rader.length; i++) {
+    const a = o.rader[i].summa.toFixed(2).replace(".", ",");
     s = s + o.rader[i].namn + ": " + a + " kr\n";
   }
   s = s + "----------------\n";
@@ -88,17 +88,17 @@ export function skapaKvitto(r: KassaRad[], k: string): string {
 }
 
 export function sokRatter<T extends Sokbar>(m: T[], q: string, f?: string | null): T[] {
-  var res: T[] = [];
-  var qq = q.trim().toLowerCase();
-  for (var i = 0; i < m.length; i++) {
-    var ok = true;
-    if (qq != "") {
-      if (m[i].namn.toLowerCase().indexOf(qq) == -1) {
+  const res: T[] = [];
+  const qq = q.trim().toLowerCase();
+  for (let i = 0; i < m.length; i++) {
+    let ok = true;
+    if (qq !== "") {
+      if (m[i].namn.toLowerCase().indexOf(qq) === -1) {
         ok = false;
       }
     }
-    if (f != undefined && f != "alla") {
-      if (m[i].kategori != f) {
+    if (f !== undefined && f !== null && f !== "alla") {
+      if (m[i].kategori !== f) {
         ok = false;
       }
     }
@@ -106,10 +106,10 @@ export function sokRatter<T extends Sokbar>(m: T[], q: string, f?: string | null
       res.push(m[i]);
     }
   }
-  for (var a = 0; a < res.length; a++) {
-    for (var b = a + 1; b < res.length; b++) {
+  for (let a = 0; a < res.length; a++) {
+    for (let b = a + 1; b < res.length; b++) {
       if (res[a].namn.localeCompare(res[b].namn, "sv") > 0) {
-        var tmp = res[a];
+        const tmp = res[a];
         res[a] = res[b];
         res[b] = tmp;
       }
