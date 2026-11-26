@@ -6,7 +6,8 @@
 import type { KassaRad, Order, Sokbar } from "./typer";
 import { avrunda } from "./avrunda";
 import { momsIngarI } from "./moms";
-import { MANGDRABATT_FRAN_ANTAL, MANGDRABATT_ANDEL, KOD_STUDENT, RABATT_STUDENT, KOD_VANNER, RABATT_VANNER, VANNER_MIN_SUMMA, KVITTONUMMER_BREDD, DECIMALER, FILTER_ALLA } from "./konstanter";
+import { radsummaEfterMangdrabatt, kodrabatt } from "./rabatt";
+import { KVITTONUMMER_BREDD, DECIMALER, FILTER_ALLA } from "./konstanter";
 
 let kvittonummer = 0;
 
@@ -17,29 +18,15 @@ export function nollstallKvittonummer(): void {
 export function beraknaOrder(rader: KassaRad[], rabattkod: string): Order {
   let delsumma = 0;
   let moms = 0;
-  let rabatt = 0;
   const radsummor: { namn: string; summa: number }[] = [];
   for (let i = 0; i < rader.length; i++) {
     const rad = rader[i];
-    let radsumma = rad.pris * rad.antal;
-    if (rad.antal >= MANGDRABATT_FRAN_ANTAL) {
-      radsumma = radsumma - radsumma * MANGDRABATT_ANDEL;
-    }
+    const radsumma = radsummaEfterMangdrabatt(rad.pris * rad.antal, rad.antal);
     delsumma = delsumma + radsumma;
     moms = moms + momsIngarI(radsumma, rad.kategori);
     radsummor.push({ namn: rad.namn, summa: avrunda(radsumma) });
   }
-  if (rabattkod === KOD_STUDENT) {
-    rabatt = delsumma * RABATT_STUDENT;
-  } else if (rabattkod === KOD_VANNER) {
-    if (delsumma >= VANNER_MIN_SUMMA) {
-      rabatt = delsumma * RABATT_VANNER;
-    } else {
-      rabatt = 0;
-    }
-  } else {
-    rabatt = 0;
-  }
+  const rabatt = kodrabatt(delsumma, rabattkod);
   let momsEfterRabatt = moms - moms * (rabatt / delsumma);
   if (delsumma === 0) {
     momsEfterRabatt = 0;
