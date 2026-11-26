@@ -4,7 +4,8 @@
 // OBS: momssatserna och koderna är påhittade för övningen.
 
 import type { KassaRad, Order, Sokbar } from "./typer";
-import { MANGDRABATT_FRAN_ANTAL, MANGDRABATT_ANDEL, MOMS_LIVSMEDEL, MOMS_STANDARD, LIVSMEDELSKATEGORIER, KOD_STUDENT, RABATT_STUDENT, KOD_VANNER, RABATT_VANNER, VANNER_MIN_SUMMA, ORE_PER_KRONA, KVITTONUMMER_BREDD, DECIMALER, FILTER_ALLA } from "./konstanter";
+import { avrunda } from "./avrunda";
+import { MANGDRABATT_FRAN_ANTAL, MANGDRABATT_ANDEL, MOMS_LIVSMEDEL, MOMS_STANDARD, LIVSMEDELSKATEGORIER, KOD_STUDENT, RABATT_STUDENT, KOD_VANNER, RABATT_VANNER, VANNER_MIN_SUMMA, KVITTONUMMER_BREDD, DECIMALER, FILTER_ALLA } from "./konstanter";
 
 let kvittonummer = 0;
 
@@ -26,7 +27,7 @@ export function beraknaOrder(rader: KassaRad[], rabattkod: string): Order {
     delsumma = delsumma + radsumma;
     const momssats = LIVSMEDELSKATEGORIER.includes(rad.kategori) ? MOMS_LIVSMEDEL : MOMS_STANDARD;
     moms = moms + radsumma * momssats / (1 + momssats);
-    radsummor.push({ namn: rad.namn, summa: Math.round(radsumma * ORE_PER_KRONA) / ORE_PER_KRONA });
+    radsummor.push({ namn: rad.namn, summa: avrunda(radsumma) });
   }
   if (rabattkod === KOD_STUDENT) {
     rabatt = delsumma * RABATT_STUDENT;
@@ -45,10 +46,10 @@ export function beraknaOrder(rader: KassaRad[], rabattkod: string): Order {
   }
   const total = delsumma - rabatt;
   return {
-    delsumma: Math.round(delsumma * ORE_PER_KRONA) / ORE_PER_KRONA,
-    rabatt: Math.round(rabatt * ORE_PER_KRONA) / ORE_PER_KRONA,
-    moms: Math.round(momsEfterRabatt * ORE_PER_KRONA) / ORE_PER_KRONA,
-    total: Math.round(total * ORE_PER_KRONA) / ORE_PER_KRONA,
+    delsumma: avrunda(delsumma),
+    rabatt: avrunda(rabatt),
+    moms: avrunda(momsEfterRabatt),
+    total: avrunda(total),
     rader: radsummor,
   };
 }
