@@ -5,115 +5,115 @@
 
 import type { KassaRad, Order, Sokbar } from "./typer";
 
-let nr = 0;
+let kvittonummer = 0;
 
 export function nollstallKvittonummer(): void {
-  nr = 0;
+  kvittonummer = 0;
 }
 
-export function beraknaOrder(r: KassaRad[], k: string): Order {
-  let d = 0;
-  let m = 0;
-  let rab = 0;
-  let rader2: { namn: string; summa: number }[] = [];
-  for (let i = 0; i < r.length; i++) {
-    const x = r[i];
-    let s = x.pris * x.antal;
-    if (x.antal >= 10) {
-      s = s - s * 0.05;
+export function beraknaOrder(rader: KassaRad[], rabattkod: string): Order {
+  let delsumma = 0;
+  let moms = 0;
+  let rabatt = 0;
+  const radsummor: { namn: string; summa: number }[] = [];
+  for (let i = 0; i < rader.length; i++) {
+    const rad = rader[i];
+    let radsumma = rad.pris * rad.antal;
+    if (rad.antal >= 10) {
+      radsumma = radsumma - radsumma * 0.05;
     }
-    d = d + s;
-    if (x.kategori === "present") {
-      m = m + s * 0.25 / 1.25;
+    delsumma = delsumma + radsumma;
+    if (rad.kategori === "present") {
+      moms = moms + radsumma * 0.25 / 1.25;
     } else {
-      if (x.kategori === "bakverk") {
-        m = m + s * 0.12 / 1.12;
+      if (rad.kategori === "bakverk") {
+        moms = moms + radsumma * 0.12 / 1.12;
       } else {
-        if (x.kategori === "lunch") {
-          m = m + s * 0.12 / 1.12;
+        if (rad.kategori === "lunch") {
+          moms = moms + radsumma * 0.12 / 1.12;
         } else {
-          if (x.kategori === "dryck") {
-            m = m + s * 0.12 / 1.12;
+          if (rad.kategori === "dryck") {
+            moms = moms + radsumma * 0.12 / 1.12;
           } else {
-            m = m + s * 0.25 / 1.25;
+            moms = moms + radsumma * 0.25 / 1.25;
           }
         }
       }
     }
-    rader2.push({ namn: x.namn, summa: Math.round(s * 100) / 100 });
+    radsummor.push({ namn: rad.namn, summa: Math.round(radsumma * 100) / 100 });
   }
-  if (k === "STUDENT") {
-    rab = d * 0.1;
-  } else if (k === "VÄNNER") {
-    if (d >= 100) {
-      rab = d * 0.15;
+  if (rabattkod === "STUDENT") {
+    rabatt = delsumma * 0.1;
+  } else if (rabattkod === "VÄNNER") {
+    if (delsumma >= 100) {
+      rabatt = delsumma * 0.15;
     } else {
-      rab = 0;
+      rabatt = 0;
     }
   } else {
-    rab = 0;
+    rabatt = 0;
   }
-  let ratt = m - m * (rab / d);
-  if (d === 0) {
-    ratt = 0;
+  let momsEfterRabatt = moms - moms * (rabatt / delsumma);
+  if (delsumma === 0) {
+    momsEfterRabatt = 0;
   }
-  const t = d - rab;
+  const total = delsumma - rabatt;
   return {
-    delsumma: Math.round(d * 100) / 100,
-    rabatt: Math.round(rab * 100) / 100,
-    moms: Math.round(ratt * 100) / 100,
-    total: Math.round(t * 100) / 100,
-    rader: rader2,
+    delsumma: Math.round(delsumma * 100) / 100,
+    rabatt: Math.round(rabatt * 100) / 100,
+    moms: Math.round(momsEfterRabatt * 100) / 100,
+    total: Math.round(total * 100) / 100,
+    rader: radsummor,
   };
 }
 
-export function skapaKvitto(r: KassaRad[], k: string): string {
-  nr = nr + 1;
-  const o = beraknaOrder(r, k);
-  let s = "KAFÉ KARDEMUMMA\n";
-  s = s + "Kvitto nr " + (nr < 10 ? "00" + nr : nr < 100 ? "0" + nr : nr) + "\n";
-  s = s + "----------------\n";
-  for (let i = 0; i < o.rader.length; i++) {
-    const a = o.rader[i].summa.toFixed(2).replace(".", ",");
-    s = s + o.rader[i].namn + ": " + a + " kr\n";
+export function skapaKvitto(rader: KassaRad[], rabattkod: string): string {
+  kvittonummer = kvittonummer + 1;
+  const order = beraknaOrder(rader, rabattkod);
+  let kvitto = "KAFÉ KARDEMUMMA\n";
+  kvitto = kvitto + "Kvitto nr " + (kvittonummer < 10 ? "00" + kvittonummer : kvittonummer < 100 ? "0" + kvittonummer : kvittonummer) + "\n";
+  kvitto = kvitto + "----------------\n";
+  for (let i = 0; i < order.rader.length; i++) {
+    const summaText = order.rader[i].summa.toFixed(2).replace(".", ",");
+    kvitto = kvitto + order.rader[i].namn + ": " + summaText + " kr\n";
   }
-  s = s + "----------------\n";
-  s = s + "Delsumma: " + o.delsumma.toFixed(2).replace(".", ",") + " kr\n";
-  if (o.rabatt > 0) {
-    s = s + "Rabatt: -" + o.rabatt.toFixed(2).replace(".", ",") + " kr\n";
+  kvitto = kvitto + "----------------\n";
+  kvitto = kvitto + "Delsumma: " + order.delsumma.toFixed(2).replace(".", ",") + " kr\n";
+  if (order.rabatt > 0) {
+    kvitto = kvitto + "Rabatt: -" + order.rabatt.toFixed(2).replace(".", ",") + " kr\n";
   }
-  s = s + "Varav moms: " + o.moms.toFixed(2).replace(".", ",") + " kr\n";
-  s = s + "Att betala: " + o.total.toFixed(2).replace(".", ",") + " kr";
-  return s;
+  kvitto = kvitto + "Varav moms: " + order.moms.toFixed(2).replace(".", ",") + " kr\n";
+  kvitto = kvitto + "Att betala: " + order.total.toFixed(2).replace(".", ",") + " kr";
+  return kvitto;
 }
 
-export function sokRatter<T extends Sokbar>(m: T[], q: string, f?: string | null): T[] {
-  const res: T[] = [];
-  const qq = q.trim().toLowerCase();
-  for (let i = 0; i < m.length; i++) {
-    let ok = true;
-    if (qq !== "") {
-      if (m[i].namn.toLowerCase().indexOf(qq) === -1) {
-        ok = false;
+export function sokRatter<T extends Sokbar>(ratter: T[], sokText: string, kategori?: string | null): T[] {
+  const traffar: T[] = [];
+  const sokning = sokText.trim().toLowerCase();
+  for (let i = 0; i < ratter.length; i++) {
+    let matchar = true;
+    if (sokning !== "") {
+      if (ratter[i].namn.toLowerCase().indexOf(sokning) === -1) {
+        matchar = false;
       }
     }
-    if (f !== undefined && f !== null && f !== "alla") {
-      if (m[i].kategori !== f) {
-        ok = false;
+    if (kategori !== undefined && kategori !== null && kategori !== "alla") {
+      if (ratter[i].kategori !== kategori) {
+        matchar = false;
       }
     }
-    if (ok) {
-      res.push(m[i]);
+    if (matchar) {
+      traffar.push(ratter[i]);
     }
   }
-  for (let a = 0; a < res.length; a++) {
-    for (let b = a + 1; b < res.length; b++) {
-      if (res[a].namn.localeCompare(res[b].namn, "sv") > 0) {
-        const tmp = res[a];
-        res[a] = res[b];
-        res[b] = tmp;
+  for (let a = 0; a < traffar.length; a++) {
+    for (let b = a + 1; b < traffar.length; b++) {
+      if (traffar[a].namn.localeCompare(traffar[b].namn, "sv") > 0) {
+        const temp = traffar[a];
+        traffar[a] = traffar[b];
+        traffar[b] = temp;
       }
     }
   }
-  return res;
+  return traffar;
 }
