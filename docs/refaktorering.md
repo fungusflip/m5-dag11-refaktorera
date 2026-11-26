@@ -48,14 +48,38 @@ Ett steg per rad. Efter varje steg: testerna gröna? commit-meddelande?
 
 | Steg | Testerna gröna? | Commit |
 |---|---|---|
-| | | |
+| Kodlukter, plan och bortvalt i dokumentet | Ja, ingen kod ändrad | Fyller i kodlukter, modulplan och bortvalda förbättringar i refaktoreringsdokumentet |
+| `var` till `const`/`let`, `==` till `===` | Ja | Byter var mot const och let och == mot === i kassan |
+| Bättre variabelnamn | Ja | Ger variablerna begripliga namn i kassan, utan att flytta något |
+| Magiska tal till `konstanter.ts` | Ja | Flyttar magiska tal och rabattkoder till konstanter.ts |
+| `avrunda.ts` | Ja | Plockar ut avrundning till avrunda.ts |
+| `moms.ts` | Ja | Plockar ut momsberäkning till moms.ts |
+| `rabatt.ts` | Ja | Plockar ut mängdrabatt och rabattkoder till rabatt.ts |
+| `order.ts` och `kvitto.ts` | Ja | Plockar ut orderberäkning till order.ts och kvittot till kvitto.ts |
+| `sok.ts`, `kassa.ts` blir fasad | Ja | Plockar ut sökning och sortering till sok.ts, kassa.ts är nu en fasad |
+| Egna tester i `tests-moduler.ts` | Ja, 50 av 50 | Skriver tester för modulerna i tests-moduler.ts, med tre fynd |
+
+Testerna kördes via `tests.html` i Vite efter varje steg, och `npm run typecheck` var tyst.
 
 ## 5. Före och efter
-- Längsta funktionen före (rader):
-- Längsta funktionen efter (rader):
-- Antal magiska tal före / efter:
-- Fick jag ändra något i testerna? (Svaret ska vara nej.)
+- Längsta funktionen före (rader): 55 (`beraknaOrder`)
+- Längsta funktionen efter (rader): 30 (`sokRatter` i `sok.ts`). `beraknaOrder` är nu 25 rader.
+- Antal magiska tal före / efter: cirka 28 / 0. Det som finns kvar i logiken är 0, 1 och -1, som jag inte räknar som magiska.
+- Fick jag ändra något i testerna? Nej. `git diff src/tests.ts` är tom.
 
 ## 6. Reflektion
 Vad var svårast? Vad blev bättre? Vad skulle jag göra annorlunda?
+
+Svårast var att hålla mig till att bara flytta och inte "förbättra". Momsen och avrundningen kändes som att de kunde skrivas snyggare, men flyttal ger andra ören om ordningen ändras, så jag behöll `belopp * sats / (1 + sats)`. Jag kollade också att `1 + 0.12` är exakt samma tal som `1.12`.
+
+Det som blev bättre är att varje fil gör en sak. `kassa.ts` är nio rader. Vill man ändra en moms eller lägga till en rabattkod rör man `konstanter.ts`. Typerna hjälpte när jag flyttade kod: om jag glömde en import eller skickade fel argument sa `npm run typecheck` det direkt, innan jag ens körde testerna.
+
+Annorlunda: jag skulle skriva modultesterna först, innan jag flyttade koden. Och jag lät kvittonumret ligga kvar som global state i `kvitto.ts`, eftersom testerna anropar `nollstallKvittonummer`. Det är nästa sak att ta tag i.
+
+### Fynd (beteenden jag tycker är konstiga, men som jag inte ändrade)
+- En tom order med rabattkod räknar `rabatt / delsumma` som 0 / 0, vilket blir NaN. Det rättas av en rad efteråt som sätter momsen till 0, så svaret blir rätt av en slump. Jag skrev ett test för det.
+- Filtret `""` (tom sträng) ger inga rätter alls, medan `undefined`, `null` och `"alla"` ger alla. Det borde man fråga teamet om.
+- Mängdrabatten sänker priset på raden, och därmed också momsen. Det kan vara rätt, men man bör kontrollera det.
+- `"VÄNNER"` ger bara rabatt från 100 kr, men `"STUDENT"` ger rabatt på allt, även små belopp.
+- Kvittonumret är global state, så `skapaKvitto` ger olika resultat för samma indata.
 
